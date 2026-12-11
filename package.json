@@ -1,0 +1,77 @@
+{
+  "name": "@bemedev/new-package-monorepo",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Monorepo workspace root",
+  "license": "MIT",
+  "author": {
+    "name": "chlbri",
+    "email": "bri_lvi@icloud.com",
+    "url": "https://bemedev.vercel.app"
+  },
+  "maintainers": [
+    {
+      "email": "bri_lvi@icloud.com",
+      "name": "chlbri",
+      "url": "https://bemedev.vercel.app"
+    }
+  ],
+  "contributors": [
+    {
+      "email": "bri_lvi@icloud.com",
+      "name": "chlbri",
+      "url": "https://bemedev.vercel.app"
+    }
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chlbri/new-package"
+  },
+  "type": "module",
+  "scripts": {
+    "ci": "CIN=$(date +%s) && vp install && vp run pretest && vp run lint && vp run test:only && vp run posttest && vp fmt && echo \"\n✅ CI takes $(($(date +%s) - CIN))s\n\"",
+    "ci:offline": "CIN=$(date +%s) && vp install --offline && vp run pretest && vp run lint && vp run test:only && vp run posttest && vp fmt && echo \"\n✅ CI takes $(($(date +%s) - CIN))s\n\"",
+    "ci:admin": "FULL_CI=$(date +%s) && pnpm run rm && pnpm run up && vp run ci && echo \"\n✅ Full CI takes $(($(date +%s) - FULL_CI))s\n\"",
+    "ci:nocache": "CIN=$(date +%s) && vp install && vp run -r pack && vp run pretest && vp fmt && vp lint --fix && vp test && vp run posttest && vp fmt && echo \"\n✅ CI takes $(($(date +%s) - CIN))s\n\"",
+    "ci:admin:off": "FULL_CI=$(date +%s) && pnpm run rm && pnpm install --offline && vp run ci && echo \"\n✅ Full CI takes $(($(date +%s) - FULL_CI))s\n\"",
+    "config": "vp i",
+    "rinit": "vp run rm && vp run config",
+    "fmt": "vp fmt",
+    "test": "vp test",
+    "test:ui": "vp test watch --ui",
+    "pretest": "vp run -r pretest",
+    "posttest": "vp run size",
+    "tan-react:dev": "vp -C apps/tan-react run dev",
+    "tan-react:build": "vp -C apps/tan-react run build",
+    "tan-react:preview": "vp -C apps/tan-react run preview",
+    "tan-react:start": "vp -C apps/tan-react run start",
+    "rm": "pnpm clean --lockfile --yes",
+    "up": "pnpm update -r !solid-js !@vitest/coverage-v8 !@vitest/ui --latest",
+    "rm:lib": "pnpm run -r rm:lib",
+    "generate:lib": "vp run -r generate:lib",
+    "prepare": "husky",
+    "p-q": "pretty-quick"
+  },
+  "devDependencies": {
+    "@bemedev/dev-utils": "catalog:",
+    "@size-limit/file": "catalog:",
+    "@types/node": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "@vitest/ui": "catalog:",
+    "glob": "catalog:",
+    "globals": "catalog:",
+    "husky": "catalog:",
+    "onchange": "catalog:",
+    "pretty-quick": "catalog:",
+    "size-limit": "catalog:",
+    "tslib": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:",
+    "vitest": "catalog:"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.26.0"
+}
