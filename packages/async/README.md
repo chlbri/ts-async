@@ -54,6 +54,7 @@ callable taking arguments directly:
 | ------------------- | ------------------------------------------------------------------- |
 | `provideRejections` | Takes a handler per checker key and returns the callable to invoke. |
 | `provide`           | Alias of `provideRejections`.                                       |
+| `checkers`          | The original record of type checkers passed to `createAsync`.       |
 
 The resulting callable mirrors the wrapped function parameters: if the wrapped
 function takes several parameters, so does the callable.
@@ -61,6 +62,26 @@ function takes several parameters, so does the callable.
 When the wrapped function rejects, every checker is tested in declaration order. The
 handler of the first matching checker is invoked with the narrowed rejection and its
 return value becomes the result. Unmatched rejections are re-thrown.
+
+### Multiple parameters
+
+The provided callable forwards its arguments verbatim, so a wrapped function with
+several parameters produces a callable with the same parameters:
+
+```ts
+const total = createAsync(
+  async (price: number, quantity: number) => {
+    if (quantity < 0) throw new NotFound('negative quantity');
+    return price * quantity;
+  },
+  { isNotFound: (error): error is NotFound => error instanceof NotFound },
+);
+
+const compute = total.provideRejections({ isNotFound: () => 0 });
+
+await compute(10, 3); // 30
+await compute(10, -1); // 0
+```
 
 ### `use`
 
@@ -75,6 +96,32 @@ const withRejections = request.provide({
 
 const user = await withRejections.use('48');
 ```
+
+<br/>
+
+## Types
+
+The library ships type-only exports from `@bemedev/async/types`:
+
+```ts
+import type {
+  AsyncFn,
+  AsyncFunction,
+  AsyncProvided,
+  AsyncResult,
+  Rejections,
+  TypeChecker,
+} from '@bemedev/async/types';
+```
+
+| Type            | Description                                                              |
+| --------------- | ------------------------------------------------------------------------ |
+| `AsyncFn`       | Generic async function alias with tuple parameters and a promise result. |
+| `TypeChecker`   | Boolean predicate narrowing an unknown value.                            |
+| `Rejections`    | Maps each checker key to a handler receiving the narrowed rejection.     |
+| `AsyncResult`   | Awaited result of the wrapped function, widened with `void`.             |
+| `AsyncProvided` | Callable returned by `provideRejections`/`provide`, with `use`.          |
+| `AsyncFunction` | Object returned by `createAsync`, exposing the rejection providers.      |
 
 <br/>
 

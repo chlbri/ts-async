@@ -1,115 +1,7 @@
-import { Fn } from '#bemedev/features/functions/types';
+import type { Fn } from '#bemedev/features/functions/types';
 
 import { expandFn } from './libs/bemedev/globals/utils/expandFn';
-
-/** Predicate narrowing an unknown value to a rejection type. */
-type TypeChecker = (value: unknown) => value is unknown;
-
-/**
- * Extracts the type narrowed by a {@linkcode TypeChecker}.
- *
- * @template Checker - Type checker to inspect.
- */
-type Narrowed<Checker> = Checker extends ((value: unknown) => value is infer Value)
-  ? Value
-  : never;
-
-/**
- * Handlers invoked for each known rejection.
- *
- * Each handler receives the rejection narrowed to the type of its matching
- * {@linkcode TypeChecker} and may return a fallback resolved value.
- *
- * @template Checkers - Record of named type checkers.
- * @template Resolved - Type resolved by the wrapped function.
- */
-type Rejections<
-  Checkers extends Record<string, TypeChecker> = Record<string, TypeChecker>,
-  Resolved = any,
-> = {
-  [Key in keyof Checkers]: (error: Narrowed<Checkers[Key]>) => Resolved | void;
-};
-
-/** Result of the function returned by {@linkcode createAsync}. */
-type AsyncResult<F extends Fn> = Awaited<ReturnType<F>> | void;
-
-/**
- * Callable obtained after providing the rejection handlers.
- *
- * It mirrors the wrapped function parameters exactly, so a function with
- * several parameters yields a callable that expects the same arguments.
- *
- * Possesses a `use` member exposing the exact same signature as the direct
- * call.
- *
- * @template F - Wrapped async function.
- */
-export type AsyncProvided<F extends Fn = Fn, R = Rejections> = {
-  /**
-   * Runs the wrapped function with the given arguments and routes any
-   * rejection through the matching checker.
-   *
-   * @param args - Arguments forwarded to the wrapped function.
-   *
-   * @returns The resolved value, or the value returned by the matching
-   *   rejection handler.
-   */
-  (...args: Parameters<F>): Promise<AsyncResult<F>>;
-
-  rejections: R;
-
-  /**
-   * Alias member exposing the exact same signature as the direct call.
-   *
-   * @param args - Arguments forwarded to the wrapped function.
-   *
-   * @returns The resolved value, or the value returned by the matching
-   *   rejection handler.
-   */
-  use: (...args: Parameters<F>) => Promise<AsyncResult<F>>;
-};
-
-/**
- * Object returned by {@linkcode createAsync}.
- *
- * Instead of taking arguments directly, it exposes `provideRejections` (and its
- * alias `provide`). Providing the rejection handlers returns an
- * {@linkcode AsyncProvided} callable reflecting the wrapped function
- * parameters.
- *
- * @template F - Wrapped async function.
- * @template Checkers - Record of named type checkers.
- */
-export type AsyncFunction<
-  F extends Fn,
-  Checkers extends Record<string, TypeChecker>,
-> = {
-  /**
-   * Provides a handler for every known rejection and returns a callable
-   * mirroring the wrapped function parameters.
-   *
-   * @param rejections - Rejection handlers, one per checker key.
-   *
-   * @returns A callable forwarding its arguments to the wrapped function.
-   */
-  provideRejections: <R extends Rejections<Checkers, Awaited<ReturnType<F>>>>(
-    rejections: R,
-  ) => AsyncProvided<F, R>;
-
-  /**
-   * Alias member exposing the exact same signature as
-   * {@linkcode AsyncFunction.provideRejections}.
-   *
-   * @param rejections - Rejection handlers, one per checker key.
-   *
-   * @returns A callable forwarding its arguments to the wrapped function.
-   */
-  provide: <R extends Rejections<Checkers, Awaited<ReturnType<F>>>>(
-    rejections: R,
-  ) => AsyncProvided<F, R>;
-
-  checkers: Checkers;
-};
+import type { AsyncFunction, AsyncResult, TypeChecker } from './types';
 
 /**
  * Wraps an async function with a record of boolean type checkers so its
@@ -149,14 +41,15 @@ export type AsyncFunction<
  *   await request.use('48');
  *   ```;
  *
- * @template Fn - Wrapped async function.
+ * @template F - Wrapped async function.
  * @template Checkers - Record of named boolean type checkers.
  *
  * @param fn - Async function of type {@linkcode F} to wrap.
- * @param checkers - Record of named boolean type checkers of type
- *   `Checkers`.
+ * @param checkers - Record of type {@linkcode Checkers} whose values are
+ *   {@linkcode TypeChecker} predicates.
  *
- * @returns An object exposing `provideRejections` and its `provide` alias.
+ * @returns An object of type {@linkcode AsyncFunction} exposing
+ *   `provideRejections` and its `provide` alias.
  */
 export const createAsync = <
   F extends Fn,
@@ -184,8 +77,20 @@ export const createAsync = <
       }
     };
 
-    return expandFn(main, { use: main, rejections });
+    return expandFn(main, {
+      use: main,
+      get rejections() {
+        return rejections;
+      },
+    });
   };
 
-  return { provideRejections, provide: provideRejections, checkers };
+  return {
+    provideRejections,
+    provide: provideRejections,
+
+    get checkers() {
+      return checkers;
+    },
+  };
 };

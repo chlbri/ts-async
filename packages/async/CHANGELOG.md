@@ -3,6 +3,27 @@
 <details>
 <summary>
 
+## **[0.1.2] - 11/12/2026** => _22:37_
+
+</summary>
+
+- ⚠️ **Breaking** : `createAsync` renvoie désormais un objet exposant
+  `provideRejections` (alias `provide`) au lieu d'une fonction directement appelable
+- ✨ Expose la propriété `checkers` sur l'objet renvoyé par `createAsync`
+- ✨ Exporte les types publics `AsyncFn`, `TypeChecker`, `Rejections`, `AsyncResult`,
+  `AsyncProvided` et `AsyncFunction` depuis `@bemedev/async/types`
+- ✅ Ajoute des tests de types pour chaque type exporté et des tests pour les
+  fonctions à plusieurs arguments
+- 📝 Améliore la JSDoc de `createAsync` et des types exportés
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[0.1.1] - 11/12/2026** => _12:53_
 
 </summary>
