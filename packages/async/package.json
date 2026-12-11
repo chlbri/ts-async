@@ -1,10 +1,13 @@
 {
-  "name": "@bemedev/new-package-name-to-change",
+  "name": "@bemedev/async",
   "version": "0.0.1",
-  "description": "The package name need to be changed",
+  "description": "Typed async functions with strongly typed, iterable rejections.",
   "keywords": [
-    "//TODO:",
-    "CHNAGE ALL"
+    "async",
+    "promise",
+    "rejections",
+    "type-guards",
+    "typescript"
   ],
   "author": {
     "name": "chlbri",
@@ -27,7 +30,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "//TODO: the new repository"
+    "url": "https://github.com/chlbri/ts-async"
   },
   "files": [
     "lib",
@@ -47,6 +50,9 @@
     "test": "vp run test:coverage --no-coverage",
     "test:only": "vp run test",
     "test:watch": "vp test"
+  },
+  "dependencies": {
+    "@standard-schema/spec": "catalog:"
   },
   "devDependencies": {
     "@bemedev/dev-utils": "catalog:",

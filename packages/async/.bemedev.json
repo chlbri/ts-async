@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "path": "libs/bemedev",
+  "files": [
+    "globals/utils/expandFn",
+    "features/common/types",
+    "features/functions/types",
+    "features/objects/types"
+  ]
+}

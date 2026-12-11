@@ -1,6 +1,6 @@
 packages:
   - 'apps/*'
-  - 'packages/core'
+  - 'packages/async'
   - 'packages/__tests__/*'
 
 allowBuilds:
@@ -50,6 +50,9 @@ catalog:
   '@bemedev/sequence': '^1.0.0'
   '@bemedev/sleep': '^0.2.2'
   '@bemedev/typings': '^1.5.0'
+
+  # Standard schema
+  '@standard-schema/spec': '^1.1.0'
 
   # Types
   '@types/clone-deep': '^4.0.4'

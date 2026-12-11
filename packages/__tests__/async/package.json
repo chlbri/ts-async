@@ -1,6 +1,7 @@
 {
-  "name": "project1",
+  "name": "@bemedev/async-tests",
   "version": "0.0.1",
+  "private": true,
   "type": "module",
   "scripts": {
     "p-q": "pretty-quick",
@@ -12,8 +13,8 @@
     "test:watch": "vp test"
   },
   "devDependencies": {
+    "@bemedev/async": "workspace:^",
     "@bemedev/dev-utils": "catalog:",
-    "@bemedev/new-package-name-to-change": "workspace:^",
     "typescript": "catalog:",
     "vite-plus": "catalog:"
   }
