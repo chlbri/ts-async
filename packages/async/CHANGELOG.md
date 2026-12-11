@@ -1,5 +1,21 @@
 ## CHANGELOG
 
+<details>
+<summary>
+
+## **[0.1.1] - 11/12/2026** => _12:53_
+
+</summary>
+
+- ✨ Add `createAsync` utility with strongly typed, iterable rejections
+- ✅ Add typed tests for the `async` package
+- 📝 Document `createAsync` usage, arguments and the `use` member in the README
+- ⬆️ Update pnpm and catalog dependencies
+- 🔥 Remove the unused `@standard-schema/spec` dependency
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
 <br/>
 <br/>
 

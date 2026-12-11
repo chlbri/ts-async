@@ -54,7 +54,7 @@ type AsyncResult<Fn extends AnyFunction> = Awaited<ReturnType<Fn>> | void;
  * @template Fn - Wrapped async function.
  * @template Checkers - Record of named type checkers.
  */
-type AsyncFunction<
+export type AsyncFunction<
   Fn extends AnyFunction,
   Checkers extends Record<string, TypeChecker>,
 > = {
@@ -118,12 +118,11 @@ type AsyncFunction<
  * @template Fn - Wrapped async function.
  * @template Checkers - Record of named boolean type checkers.
  *
- * @param fn - Async function to wrap.
- * @param checkers - Record of named boolean type checkers.
+ * @param fn - Async function of type {@linkcode Fn} to wrap.
+ * @param checkers - Record of named boolean type checkers of type
+ *   `Checkers`.
  *
  * @returns An expanded async function of type {@linkcode AsyncFunction}.
- *
- * @see -- type {@linkcode AsyncFunction}
  */
 export const createAsync = <
   Fn extends AnyFunction,

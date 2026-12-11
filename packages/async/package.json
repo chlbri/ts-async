@@ -1,6 +1,6 @@
 {
   "name": "@bemedev/async",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Typed async functions with strongly typed, iterable rejections.",
   "keywords": [
     "async",
@@ -50,9 +50,6 @@
     "test": "vp run test:coverage --no-coverage",
     "test:only": "vp run test",
     "test:watch": "vp test"
-  },
-  "dependencies": {
-    "@standard-schema/spec": "catalog:"
   },
   "devDependencies": {
     "@bemedev/dev-utils": "catalog:",
