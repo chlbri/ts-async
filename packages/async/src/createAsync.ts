@@ -1,7 +1,6 @@
-import { expandFn } from './libs/bemedev/globals/utils/expandFn';
+import { Fn } from '#bemedev/features/functions/types';
 
-/** Any callable function. */
-type AnyFunction = (...args: any[]) => any;
+import { expandFn } from './libs/bemedev/globals/utils/expandFn';
 
 /** Predicate narrowing an unknown value to a rejection type. */
 type TypeChecker = (value: unknown) => value is unknown;
@@ -24,69 +23,104 @@ type Narrowed<Checker> = Checker extends ((value: unknown) => value is infer Val
  * @template Checkers - Record of named type checkers.
  * @template Resolved - Type resolved by the wrapped function.
  */
-type Rejections<Checkers extends Record<string, TypeChecker>, Resolved> = {
+type Rejections<
+  Checkers extends Record<string, TypeChecker> = Record<string, TypeChecker>,
+  Resolved = any,
+> = {
   [Key in keyof Checkers]: (error: Narrowed<Checkers[Key]>) => Resolved | void;
 };
 
-/**
- * Arguments accepted by the function returned by {@linkcode createAsync}.
- *
- * @template Fn - Wrapped async function.
- * @template Checkers - Record of named type checkers.
- */
-type AsyncArguments<
-  Fn extends AnyFunction,
-  Checkers extends Record<string, TypeChecker>,
-> = {
-  args: Parameters<Fn>;
-  rejections: Rejections<Checkers, Awaited<ReturnType<Fn>>>;
-};
-
 /** Result of the function returned by {@linkcode createAsync}. */
-type AsyncResult<Fn extends AnyFunction> = Awaited<ReturnType<Fn>> | void;
+type AsyncResult<F extends Fn> = Awaited<ReturnType<F>> | void;
 
 /**
- * Callable returned by {@linkcode createAsync}.
+ * Callable obtained after providing the rejection handlers.
+ *
+ * It mirrors the wrapped function parameters exactly, so a function with
+ * several parameters yields a callable that expects the same arguments.
  *
  * Possesses a `use` member exposing the exact same signature as the direct
  * call.
  *
- * @template Fn - Wrapped async function.
- * @template Checkers - Record of named type checkers.
+ * @template F - Wrapped async function.
  */
-export type AsyncFunction<
-  Fn extends AnyFunction,
-  Checkers extends Record<string, TypeChecker>,
-> = {
+export type AsyncProvided<F extends Fn = Fn, R = Rejections> = {
   /**
-   * Runs the wrapped function with {@linkcode AsyncArguments.args} and routes
-   * any rejection through the matching checker.
+   * Runs the wrapped function with the given arguments and routes any
+   * rejection through the matching checker.
    *
-   * @param params - Arguments and rejection handlers.
+   * @param args - Arguments forwarded to the wrapped function.
    *
    * @returns The resolved value, or the value returned by the matching
    *   rejection handler.
    */
-  (params: AsyncArguments<Fn, Checkers>): Promise<AsyncResult<Fn>>;
+  (...args: Parameters<F>): Promise<AsyncResult<F>>;
+
+  rejections: R;
 
   /**
    * Alias member exposing the exact same signature as the direct call.
+   *
+   * @param args - Arguments forwarded to the wrapped function.
+   *
+   * @returns The resolved value, or the value returned by the matching
+   *   rejection handler.
    */
-  use: (params: AsyncArguments<Fn, Checkers>) => Promise<AsyncResult<Fn>>;
+  use: (...args: Parameters<F>) => Promise<AsyncResult<F>>;
+};
+
+/**
+ * Object returned by {@linkcode createAsync}.
+ *
+ * Instead of taking arguments directly, it exposes `provideRejections` (and its
+ * alias `provide`). Providing the rejection handlers returns an
+ * {@linkcode AsyncProvided} callable reflecting the wrapped function
+ * parameters.
+ *
+ * @template F - Wrapped async function.
+ * @template Checkers - Record of named type checkers.
+ */
+export type AsyncFunction<
+  F extends Fn,
+  Checkers extends Record<string, TypeChecker>,
+> = {
+  /**
+   * Provides a handler for every known rejection and returns a callable
+   * mirroring the wrapped function parameters.
+   *
+   * @param rejections - Rejection handlers, one per checker key.
+   *
+   * @returns A callable forwarding its arguments to the wrapped function.
+   */
+  provideRejections: <R extends Rejections<Checkers, Awaited<ReturnType<F>>>>(
+    rejections: R,
+  ) => AsyncProvided<F, R>;
+
+  /**
+   * Alias member exposing the exact same signature as
+   * {@linkcode AsyncFunction.provideRejections}.
+   *
+   * @param rejections - Rejection handlers, one per checker key.
+   *
+   * @returns A callable forwarding its arguments to the wrapped function.
+   */
+  provide: <R extends Rejections<Checkers, Awaited<ReturnType<F>>>>(
+    rejections: R,
+  ) => AsyncProvided<F, R>;
+
+  checkers: Checkers;
 };
 
 /**
  * Wraps an async function with a record of boolean type checkers so its
  * rejections become typed and iterable.
  *
- * The returned function takes a single object holding the function arguments
- * (`args`) and a handler for every known rejection (`rejections`). When the
- * wrapped function rejects, each checker is tested in declaration order and the
- * matching handler is invoked with the narrowed rejection. Unmatched rejections
- * are re-thrown.
- *
- * The returned function is expanded with the `expandFn` utility, exposing a
- * `use` member with the exact same signature as the direct call.
+ * The returned object exposes `provideRejections` (aliased `provide`) which
+ * takes a handler for every known rejection (`rejections`). It returns a
+ * callable mirroring the wrapped function parameters, expanded with `use`. When
+ * the wrapped function rejects, each checker is tested in declaration order and
+ * the matching handler is invoked with the narrowed rejection. Unmatched
+ * rejections are re-thrown.
  *
  * @example
  *   ```ts
@@ -106,49 +140,52 @@ export type AsyncFunction<
  *     },
  *   );
  *
- *   await fetchUser({
- *     args: ['48'],
- *     rejections: {
- *       isNotFound: error => ({ id: error.message }),
- *       isUnauthorized: () => undefined,
- *     },
+ *   const request = fetchUser.provideRejections({
+ *     isNotFound: error => ({ id: error.message }),
+ *     isUnauthorized: () => undefined,
  *   });
+ *
+ *   await request('48');
+ *   await request.use('48');
  *   ```;
  *
  * @template Fn - Wrapped async function.
  * @template Checkers - Record of named boolean type checkers.
  *
- * @param fn - Async function of type {@linkcode Fn} to wrap.
+ * @param fn - Async function of type {@linkcode F} to wrap.
  * @param checkers - Record of named boolean type checkers of type
  *   `Checkers`.
  *
- * @returns An expanded async function of type {@linkcode AsyncFunction}.
+ * @returns An object exposing `provideRejections` and its `provide` alias.
  */
 export const createAsync = <
-  Fn extends AnyFunction,
+  F extends Fn,
   const Checkers extends Record<string, TypeChecker>,
 >(
-  fn: Fn,
+  fn: F,
   checkers: Checkers,
-): AsyncFunction<Fn, Checkers> => {
-  const main = async ({
-    args,
-    rejections,
-  }: AsyncArguments<Fn, Checkers>): Promise<AsyncResult<Fn>> => {
-    try {
-      return await fn(...args);
-    } catch (error: unknown) {
-      for (const key of Object.keys(checkers)) {
-        const checker = checkers[key];
-        if (checker(error)) {
-          const handler = rejections[key] as (error: unknown) => AsyncResult<Fn>;
-          return handler(error);
-        }
-      }
+): AsyncFunction<F, Checkers> => {
+  type Rejections = AsyncFunction<F, Checkers>['provideRejections'];
 
-      throw error;
-    }
+  const provideRejections: Rejections = rejections => {
+    const main = async (...args: Parameters<F>): Promise<AsyncResult<F>> => {
+      try {
+        return await fn(...args);
+      } catch (error: unknown) {
+        for (const key of Object.keys(checkers)) {
+          const checker = checkers[key];
+          if (checker(error)) {
+            const handler = rejections[key];
+            return handler(error as any);
+          }
+        }
+
+        throw error;
+      }
+    };
+
+    return expandFn(main, { use: main, rejections });
   };
 
-  return expandFn(main, { use: main }) as AsyncFunction<Fn, Checkers>;
+  return { provideRejections, provide: provideRejections, checkers };
 };

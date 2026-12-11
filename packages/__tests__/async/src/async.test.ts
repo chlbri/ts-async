@@ -1,17 +1,29 @@
 import { createTests } from '@bemedev/dev-utils/vitest-extended';
 
-import { build, inspect, rejections, request } from './fixtures';
+import { alias, build, inspect, provided } from './fixtures';
 
 describe('TESTS', () => {
   describe('#01 => createAsync', () => {
-    const { acceptation } = createTests(build, { transform: inspect });
-
+    const { acceptation, success } = createTests(build, { transform: inspect });
     describe('#00 => Acceptation', acceptation);
+
+    describe(
+      '#01 => success',
+      success({
+        invite: 'resolves the wrapped value',
+        parameters: [async () => 'data', {}],
+        expected: {
+          defined: true,
+          hasProvide: true,
+          hasProvideRejections: true,
+          provideIsAlias: true,
+        },
+      }),
+    );
   });
 
-  describe('#02 => request', () => {
-    const { acceptation, success, fails } = createTests(request);
-
+  describe('#02 => provideRejections', () => {
+    const { acceptation, success, fails } = createTests(provided);
     describe('#00 => Acceptation', acceptation);
 
     describe(
@@ -19,17 +31,17 @@ describe('TESTS', () => {
       success(
         {
           invite: 'resolves the wrapped value',
-          parameters: { args: ['alice'], rejections },
+          parameters: ['alice'],
           expected: 'user:alice',
         },
         {
           invite: 'routes a NotFoundError rejection',
-          parameters: { args: ['missing'], rejections },
+          parameters: ['missing'],
           expected: 'not-found',
         },
         {
           invite: 'routes an UnauthorizedError rejection',
-          parameters: { args: ['forbidden'], rejections },
+          parameters: ['forbidden'],
           expected: 'unauthorized',
         },
       ),
@@ -40,21 +52,34 @@ describe('TESTS', () => {
       fails(
         {
           invite: 'rethrows an unexpected rejection',
-          parameters: { args: ['unknown'], rejections },
+          parameters: ['unknown'],
           error: 'unexpected failure',
         },
         {
           invite: 'rethrows another unmatched rejection',
-          parameters: { args: ['boom'], rejections },
+          parameters: ['boom'],
           error: 'boom failure',
         },
       ),
     );
   });
 
-  describe('#03 => use', () => {
-    const { acceptation, success } = createTests(request.use);
+  describe('#03 => provide', () => {
+    const { acceptation, success } = createTests(alias);
+    describe('#00 => Acceptation', acceptation);
 
+    describe(
+      '#01 => success',
+      success({
+        invite: 'behaves like provideRejections',
+        parameters: ['alice'],
+        expected: 'user:alice',
+      }),
+    );
+  });
+
+  describe('#04 => use', () => {
+    const { acceptation, success } = createTests(provided.use);
     describe('#00 => Acceptation', acceptation);
 
     describe(
@@ -62,12 +87,12 @@ describe('TESTS', () => {
       success(
         {
           invite: 'resolves like the direct call',
-          parameters: { args: ['bob'], rejections },
+          parameters: ['bob'],
           expected: 'user:bob',
         },
         {
           invite: 'routes rejections like the direct call',
-          parameters: { args: ['missing'], rejections },
+          parameters: ['missing'],
           expected: 'not-found',
         },
       ),

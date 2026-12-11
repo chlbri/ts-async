@@ -13,19 +13,20 @@ export const invoke = async (id: string) => {
   return `user:${id}`;
 };
 
-export const checkers = {
-  isNotFound: (error: unknown): error is NotFoundError =>
-    error instanceof NotFoundError,
-  isUnauthorized: (error: unknown): error is UnauthorizedError =>
-    error instanceof UnauthorizedError,
-} as const;
-
 export const rejections = {
   isNotFound: () => 'not-found',
   isUnauthorized: () => 'unauthorized',
 };
 
-export const request = createAsync(invoke, checkers);
+export const request = createAsync(invoke, {
+  isNotFound: (error: unknown): error is NotFoundError =>
+    error instanceof NotFoundError,
+  isUnauthorized: (error: unknown): error is UnauthorizedError =>
+    error instanceof UnauthorizedError,
+});
+
+export const provided = request.provideRejections(rejections);
+export const alias = request.provide(rejections);
 
 export const build = <
   const Checks extends Record<string, (value: unknown) => value is unknown>,
@@ -34,10 +35,10 @@ export const build = <
   checks: Checks,
 ) => createAsync(fn, checks);
 
-export const inspect = (fn: ReturnType<typeof build>) =>
+export const inspect = (builder: ReturnType<typeof build>) =>
   ({
-    defined: fn !== undefined,
-    isFunction: typeof fn === 'function',
-    hasUse: typeof fn.use === 'function',
-    useIsSelf: fn.use === fn,
+    defined: builder !== undefined,
+    hasProvideRejections: typeof builder.provideRejections === 'function',
+    hasProvide: typeof builder.provide === 'function',
+    provideIsAlias: builder.provide === builder.provideRejections,
   }) as const;
