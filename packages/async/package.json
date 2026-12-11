@@ -1,6 +1,6 @@
 {
   "name": "@bemedev/async",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Typed async functions with strongly typed, iterable rejections.",
   "keywords": [
     "async",
